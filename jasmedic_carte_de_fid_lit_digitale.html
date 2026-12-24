@@ -1,0 +1,1752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jasmedic — Carte de Fidélité Digitale</title>
+  <!-- Optional Google Fonts with clean Georgia / system-ui fallbacks for offline use -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --jas-dark: #4a5c4a;
+      --jas-deep: #374637;
+      --jas-soft: #a6bb9a;
+      --jas-peach: #e7cbb3;
+      --jas-peach-deep: #d6b292;
+      --jas-cream: #f7f3ec;
+      --jas-ivory: #fcfaf6;
+      --jas-border: rgba(74, 92, 74, 0.16);
+      --jas-shadow: 0 14px 36px -14px rgba(55, 70, 55, 0.16);
+      --jas-phone-shadow: 0 28px 65px -20px rgba(55, 70, 55, 0.34);
+      --font-serif: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--jas-dark);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(166, 187, 154, 0.25), transparent 36%),
+        radial-gradient(circle at 90% 12%, rgba(231, 203, 179, 0.30), transparent 34%),
+        var(--jas-cream);
+      min-height: 100vh;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Container */
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    /* Header & Navigation */
+    .site-header {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 860px) {
+      .site-header {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+      }
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-icon-box {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--jas-ivory);
+      border: 1px solid var(--jas-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--jas-dark);
+      box-shadow: var(--jas-shadow);
+      flex-shrink: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-serif);
+      font-size: 32px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1;
+      color: var(--jas-dark);
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--jas-peach);
+      color: var(--jas-dark);
+      border: 1px solid var(--jas-peach-deep);
+    }
+
+    .brand-subtitle {
+      font-size: 12px;
+      color: rgba(74, 92, 74, 0.78);
+      margin-top: 4px;
+    }
+
+    /* Top Tab Bar */
+    .tabs-nav {
+      display: flex;
+      gap: 6px;
+      background: rgba(252, 250, 246, 0.92);
+      border: 1px solid var(--jas-border);
+      padding: 6px;
+      border-radius: 16px;
+      box-shadow: var(--jas-shadow);
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tabs-nav::-webkit-scrollbar { display: none; }
+
+    .tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: 11px;
+      border: none;
+      background: transparent;
+      color: rgba(74, 92, 74, 0.78);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.2s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--jas-dark);
+      background: rgba(166, 187, 154, 0.22);
+    }
+
+    .tab-btn.active {
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+      box-shadow: 0 4px 12px rgba(74, 92, 74, 0.22);
+    }
+
+    /* Layout Grid */
+    .grid-2col {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (min-width: 920px) {
+      .grid-2col {
+        grid-template-columns: 400px 1fr;
+      }
+      .grid-2col.balanced {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Cards */
+    .panel-card {
+      background: var(--jas-ivory);
+      border: 1px solid var(--jas-border);
+      border-radius: 24px;
+      padding: 24px;
+      box-shadow: var(--jas-shadow);
+    }
+
+    .section-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: rgba(74, 92, 74, 0.65);
+    }
+
+    .section-title {
+      font-family: var(--font-serif);
+      font-size: 28px;
+      font-weight: 600;
+      color: var(--jas-dark);
+      line-height: 1.15;
+      margin-top: 2px;
+    }
+
+    .section-desc {
+      font-size: 12.5px;
+      color: rgba(74, 92, 74, 0.78);
+      margin-top: 6px;
+    }
+
+    /* Phone Frame */
+    .phone-frame {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      border-radius: 42px;
+      background: var(--jas-deep);
+      padding: 12px;
+      border: 5px solid var(--jas-dark);
+      box-shadow: var(--jas-phone-shadow);
+    }
+
+    .phone-notch {
+      width: 110px;
+      height: 18px;
+      background: var(--jas-dark);
+      border-radius: 0 0 14px 14px;
+      margin: 0 auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .notch-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(166, 187, 154, 0.45);
+    }
+
+    .notch-bar {
+      width: 38px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(166, 187, 154, 0.35);
+    }
+
+    .phone-screen {
+      border-radius: 32px;
+      background: var(--jas-cream);
+      overflow: hidden;
+      padding-bottom: 12px;
+    }
+
+    .phone-url {
+      text-align: center;
+      font-size: 11px;
+      font-weight: 500;
+      color: rgba(74, 92, 74, 0.5);
+      padding: 10px 0 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .phone-greeting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 18px 12px;
+    }
+
+    .phone-greeting {
+      font-family: var(--font-serif);
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--jas-dark);
+      line-height: 1.1;
+    }
+
+    .phone-sub {
+      font-size: 11px;
+      color: rgba(74, 92, 74, 0.7);
+      margin-top: 2px;
+    }
+
+    .vip-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(231, 203, 179, 0.75);
+      color: var(--jas-dark);
+      border: 1px solid rgba(214, 178, 146, 0.8);
+    }
+
+    /* Loyalty Card Inside Phone */
+    .loyalty-card {
+      margin: 0 12px;
+      border-radius: 26px;
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+      padding: 20px;
+      border: 1px solid rgba(166, 187, 154, 0.35);
+      box-shadow: 0 12px 24px rgba(55, 70, 55, 0.25);
+    }
+
+    .lc-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .lc-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lc-logo-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: rgba(247, 243, 236, 0.12);
+      border: 1px solid rgba(247, 243, 236, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--jas-cream);
+    }
+
+    .lc-wordmark {
+      font-family: var(--font-serif);
+      font-size: 24px;
+      font-weight: 600;
+      line-height: 1;
+      color: var(--jas-cream);
+    }
+
+    .lc-tagline {
+      font-size: 10.5px;
+      color: var(--jas-soft);
+      margin-top: 3px;
+    }
+
+    .lc-stamp-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(231, 203, 179, 0.55);
+      background: rgba(231, 203, 179, 0.14);
+      color: var(--jas-peach);
+    }
+
+    /* 10 Stamp Grid */
+    .stamp-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+
+    .stamp-circle {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 1.5px dashed rgba(247, 243, 236, 0.35);
+      background: rgba(247, 243, 236, 0.06);
+      color: rgba(247, 243, 236, 0.65);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+
+    .stamp-circle:hover {
+      transform: scale(1.06);
+    }
+
+    .stamp-circle.filled {
+      background: var(--jas-soft);
+      border: 1.5px solid var(--jas-cream);
+      color: var(--jas-dark);
+      animation: stampPop 0.35s ease;
+    }
+
+    .stamp-circle.final {
+      border: 1.5px dashed var(--jas-peach);
+      background: rgba(231, 203, 179, 0.16);
+      color: var(--jas-peach);
+      font-size: 9px;
+      font-weight: 700;
+    }
+
+    .stamp-circle.final.filled {
+      background: linear-gradient(135deg, #e7cbb3 0%, #f5e5d6 50%, #d6b292 100%);
+      border: 2px solid var(--jas-cream);
+      color: var(--jas-dark);
+      box-shadow: 0 0 18px rgba(231, 203, 179, 0.6);
+    }
+
+    @keyframes stampPop {
+      0% { transform: scale(0.65); opacity: 0.4; }
+      70% { transform: scale(1.12); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(247, 243, 236, 0.16);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--jas-soft), var(--jas-peach));
+      transition: width 0.4s ease;
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      margin-top: 7px;
+      font-weight: 600;
+    }
+
+    .status-banner {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      background: rgba(247, 243, 236, 0.1);
+      border: 1px solid rgba(247, 243, 236, 0.18);
+      color: var(--jas-cream);
+    }
+
+    .status-banner.unlocked {
+      background: var(--jas-peach);
+      border-color: var(--jas-cream);
+      color: var(--jas-dark);
+      box-shadow: 0 0 22px rgba(231, 203, 179, 0.5);
+    }
+
+    .promo-chip {
+      display: inline-block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+      margin-left: 4px;
+    }
+
+    /* Reward Selector Inside Loyalty Card */
+    .reward-box {
+      margin-top: 14px;
+      border-radius: 16px;
+      padding: 12px;
+      background: rgba(247, 243, 236, 0.09);
+      border: 1px solid rgba(247, 243, 236, 0.16);
+    }
+
+    .reward-box-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--jas-peach);
+    }
+
+    .reward-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+    }
+
+    .reward-pill {
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(247, 243, 236, 0.22);
+      background: rgba(247, 243, 236, 0.06);
+      color: var(--jas-cream);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .reward-pill:hover {
+      border-color: rgba(231, 203, 179, 0.7);
+    }
+
+    .reward-pill.active {
+      border: 2px solid var(--jas-peach);
+      background: rgba(231, 203, 179, 0.24);
+    }
+
+    .reward-pill-title {
+      font-size: 11px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .reward-pill-sub {
+      font-size: 9.5px;
+      color: rgba(247, 243, 236, 0.76);
+      margin-top: 2px;
+    }
+
+    /* Simulator */
+    .simulator-box {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(247, 243, 236, 0.16);
+    }
+
+    .sim-label {
+      display: block;
+      font-size: 10px;
+      font-weight: 600;
+      color: rgba(247, 243, 236, 0.85);
+      margin-bottom: 6px;
+    }
+
+    .sim-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .sim-input {
+      width: 86px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      background: var(--jas-cream);
+      color: var(--jas-dark);
+      padding: 6px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .sim-input:focus {
+      border-color: var(--jas-peach);
+    }
+
+    .sim-result {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(231, 203, 179, 0.18);
+      color: var(--jas-peach);
+      border: 1px solid rgba(231, 203, 179, 0.4);
+    }
+
+    /* QR Box */
+    .qr-box {
+      margin-top: 14px;
+      border-radius: 16px;
+      background: var(--jas-cream);
+      padding: 12px;
+      text-align: center;
+      border: 1px solid rgba(166, 187, 154, 0.45);
+    }
+
+    .qr-code-text {
+      margin-top: 6px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      color: var(--jas-dark);
+    }
+
+    /* Buttons & Inputs */
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--jas-dark);
+      margin-bottom: 6px;
+    }
+
+    .text-input, .text-area {
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid rgba(74, 92, 74, 0.28);
+      background: var(--jas-cream);
+      color: var(--jas-dark);
+      padding: 10px 12px;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .text-input:focus, .text-area:focus {
+      border-color: var(--jas-dark);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+    }
+    .btn-primary:hover { background: var(--jas-deep); }
+
+    .btn-peach {
+      background: var(--jas-peach);
+      color: var(--jas-dark);
+      border-color: var(--jas-peach-deep);
+    }
+    .btn-peach:hover { background: var(--jas-peach-deep); }
+
+    .btn-outline {
+      background: var(--jas-cream);
+      color: var(--jas-dark);
+      border-color: rgba(74, 92, 74, 0.3);
+    }
+    .btn-outline:hover { background: rgba(166, 187, 154, 0.2); }
+
+    /* Swatches */
+    .swatches {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+    }
+
+    /* Info Mini Cards */
+    .mini-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .mini-card {
+      background: var(--jas-ivory);
+      border: 1px solid var(--jas-border);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .mini-card h4 {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--jas-dark);
+      margin-bottom: 4px;
+    }
+
+    .mini-card p {
+      font-size: 11.5px;
+      color: rgba(74, 92, 74, 0.75);
+    }
+
+    /* History List */
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 360px;
+      overflow-y: auto;
+      margin-top: 14px;
+    }
+
+    .history-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--jas-cream);
+      border: 1px solid var(--jas-border);
+    }
+
+    .history-step {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .history-step.reward {
+      background: var(--jas-peach);
+      color: var(--jas-dark);
+    }
+
+    /* Lockscreen Preview */
+    .lockscreen {
+      max-width: 360px;
+      margin: 0 auto;
+      border-radius: 40px;
+      background: linear-gradient(180deg, var(--jas-deep) 0%, var(--jas-dark) 55%, var(--jas-deep) 100%);
+      border: 5px solid var(--jas-dark);
+      padding: 18px 16px 24px;
+      color: var(--jas-cream);
+      box-shadow: var(--jas-phone-shadow);
+    }
+
+    .lockscreen-time {
+      font-family: var(--font-serif);
+      font-size: 58px;
+      font-weight: 600;
+      text-align: center;
+      line-height: 1;
+      margin-top: 26px;
+    }
+
+    .lockscreen-delay {
+      text-align: center;
+      font-size: 12px;
+      color: var(--jas-soft);
+      margin-top: 6px;
+      margin-bottom: 28px;
+    }
+
+    .notif-card {
+      background: rgba(247, 243, 236, 0.96);
+      color: var(--jas-dark);
+      border-radius: 22px;
+      padding: 14px;
+      border: 1px solid var(--jas-peach);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22);
+    }
+
+    .notif-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+    }
+
+    .notif-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-serif);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    .notif-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Delay selector */
+    .delay-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .delay-btn {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid rgba(74, 92, 74, 0.26);
+      background: var(--jas-cream);
+      color: var(--jas-dark);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .delay-btn.active {
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+      border-color: var(--jas-dark);
+      font-weight: 700;
+    }
+
+    /* Stars & Tags */
+    .stars-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 18px 0;
+    }
+
+    .star-btn {
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      color: var(--jas-peach);
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .star-btn.selected {
+      color: var(--jas-dark);
+    }
+
+    .star-btn:hover {
+      transform: scale(1.14);
+    }
+
+    .tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .tag-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(74, 92, 74, 0.28);
+      background: var(--jas-cream);
+      color: var(--jas-dark);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .tag-btn.active {
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+      border-color: var(--jas-dark);
+    }
+
+    .review-card {
+      padding: 14px;
+      border-radius: 14px;
+      background: var(--jas-cream);
+      border: 1px solid var(--jas-border);
+      margin-top: 10px;
+    }
+
+    /* Floating Push Banner & Toast */
+    .push-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      width: 92%;
+      max-width: 390px;
+      background: rgba(252, 250, 246, 0.98);
+      border: 1.5px solid var(--jas-peach);
+      border-radius: 22px;
+      padding: 14px;
+      box-shadow: 0 20px 44px rgba(55, 70, 55, 0.28);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      animation: slideDown 0.35s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translate(-50%, -120%); opacity: 0; }
+      to { transform: translate(-50%, 0); opacity: 1; }
+    }
+
+    .toast-bar {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      background: var(--jas-dark);
+      color: var(--jas-cream);
+      border: 1px solid var(--jas-soft);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 12px 26px rgba(55, 70, 55, 0.32);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .toast-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--jas-peach);
+    }
+
+    .site-footer {
+      text-align: center;
+      margin-top: 38px;
+      font-size: 12px;
+      color: rgba(74, 92, 74, 0.65);
+    }
+  </style>
+</head>
+<body>
+  <!-- Reusable Official Jasmedic Jasmine Botanical Emblem -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;" aria-hidden="true">
+    <symbol id="jasmedic-emblem" viewBox="0 0 120 76">
+      <path d="M58 6 C68 20, 74 34, 65 49 C62 54, 57 60, 50 70 C57 54, 64 40, 61 25 C59.8 19, 57.5 14, 55.5 11 C53 19, 46 31, 47 41 C47.6 46, 51 49, 54 51 C51.5 53, 45 52, 41.5 47 C36 39, 41 26, 48 16 C51 11.5, 55 8, 58 6 Z" fill="currentColor" />
+      <path d="M56 54 C39 60, 21 58, 12 48 C9 44.5, 11.5 39.5, 16 41.5 C21 43.8, 25 49, 34 51 C42 52.8, 49.5 52, 56 54 Z" fill="currentColor" />
+      <path d="M55 64 C66 50, 84 44, 96 52 C102 56, 102.5 64, 96 65.5 C92.5 66.2, 89 63.5, 88 60 C85.5 51.5, 73 50.5, 62 59.5 C59 62, 56.5 65, 53 69 C53.5 67, 54.2 65.2, 55 64 Z" fill="currentColor" />
+    </symbol>
+  </svg>
+
+  <!-- Floating Live Push Notification Banner -->
+  <div id="livePushBanner" class="push-banner hidden" role="status" aria-live="polite">
+    <div class="notif-icon" style="flex-shrink:0;">
+      <svg width="20" height="14"><use href="#jasmedic-emblem" /></svg>
+    </div>
+    <div style="flex:1; min-width:0;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-family:var(--font-serif); font-size:15px;">Jasmedic</strong>
+        <span style="font-size:11px; color:rgba(74,92,74,0.6);">maintenant</span>
+      </div>
+      <p id="livePushText" style="font-size:12px; margin-top:2px; color:var(--jas-dark);"></p>
+    </div>
+    <button type="button" id="closePushBtn" aria-label="Fermer" style="background:none; border:none; font-size:16px; cursor:pointer; color:var(--jas-dark); padding:0 4px;">&times;</button>
+  </div>
+
+  <!-- Action Toast -->
+  <div id="toastBar" class="toast-bar hidden" role="status">
+    <span class="toast-dot"></span>
+    <span id="toastText">Action effectuée</span>
+  </div>
+
+  <div class="container">
+    <!-- Top Header & 4 Tabs -->
+    <header class="site-header">
+      <div class="brand-lockup">
+        <div class="brand-icon-box">
+          <svg width="36" height="24"><use href="#jasmedic-emblem" /></svg>
+        </div>
+        <div>
+          <div class="brand-title-row">
+            <h1 class="brand-wordmark">Jasmedic</h1>
+            <span class="brand-badge">Fidélité</span>
+          </div>
+          <p class="brand-subtitle">
+            10ᵉ achat : -50%, 1 ou 3 produits offerts, ou <strong>Gratuit si &lt; 150 DT</strong>
+          </p>
+        </div>
+      </div>
+
+      <nav class="tabs-nav" aria-label="Navigation principale">
+        <button type="button" class="tab-btn active" data-tab="card">Carte Client</button>
+        <button type="button" class="tab-btn" data-tab="scanner">Scanner / Vendeur</button>
+        <button type="button" class="tab-btn" data-tab="reminder">Rappels (3 mois)</button>
+        <button type="button" class="tab-btn" data-tab="feedback">Avis Client</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- TAB 1: CARTE CLIENT -->
+      <section id="panel-card" class="tab-panel">
+        <div class="grid-2col">
+          <!-- Phone Mockup -->
+          <div class="phone-frame">
+            <div class="phone-notch">
+              <span class="notch-dot"></span>
+              <span class="notch-bar"></span>
+            </div>
+            <div class="phone-screen">
+              <div class="phone-url">card.jasmedic.tn</div>
+
+              <div class="phone-greeting-row">
+                <div>
+                  <h2 class="phone-greeting">Bonjour, <span id="clientNameDisplay">Amira</span> !</h2>
+                  <p class="phone-sub">Votre carte digitale Jasmedic</p>
+                </div>
+                <span class="vip-pill">VIP</span>
+              </div>
+
+              <div class="loyalty-card">
+                <div class="lc-header">
+                  <div class="lc-brand">
+                    <div class="lc-logo-box">
+                      <svg width="32" height="22"><use href="#jasmedic-emblem" /></svg>
+                    </div>
+                    <div>
+                      <div class="lc-wordmark">Jasmedic</div>
+                      <div class="lc-tagline">Soins &amp; Traitements</div>
+                    </div>
+                  </div>
+                  <span class="lc-stamp-badge">Tampons</span>
+                </div>
+
+                <!-- 10-Stamp Grid -->
+                <div id="stampGrid" class="stamp-grid"></div>
+
+                <!-- Progress Bar -->
+                <div>
+                  <div class="progress-track">
+                    <div id="progressFill" class="progress-fill" style="width:30%;"></div>
+                  </div>
+                  <div class="progress-meta">
+                    <span id="progressCountLabel">3 / 10 achats</span>
+                    <span style="color:var(--jas-peach);">Objectif 10ᵉ achat</span>
+                  </div>
+                </div>
+
+                <!-- Status / Unlocked Reward Banner -->
+                <div id="statusBanner" class="status-banner"></div>
+
+                <!-- 4 Reward Options & Amount Simulator -->
+                <div class="reward-box">
+                  <div class="reward-box-header">
+                    <span>Choix récompense 10ᵉ achat</span>
+                    <span id="rewardStatusBadge">Aperçu</span>
+                  </div>
+
+                  <div class="reward-pills" id="rewardPills">
+                    <button type="button" class="reward-pill active" data-reward="50off">
+                      <div class="reward-pill-title">-50% sur le 10ᵉ</div>
+                      <div class="reward-pill-sub">Code : JASMEDIC50</div>
+                    </button>
+                    <button type="button" class="reward-pill" data-reward="1free">
+                      <div class="reward-pill-title">1 produit offert</div>
+                      <div class="reward-pill-sub">Code : JASMEDIC1FREE</div>
+                    </button>
+                    <button type="button" class="reward-pill" data-reward="3free">
+                      <div class="reward-pill-title">3 produits offerts</div>
+                      <div class="reward-pill-sub">Code : JASMEDIC3FREE</div>
+                    </button>
+                    <button type="button" class="reward-pill" data-reward="under150">
+                      <div class="reward-pill-title">Gratuit si &lt; 150 DT</div>
+                      <div class="reward-pill-sub">Code : JASMEDICFREE</div>
+                    </button>
+                  </div>
+
+                  <div class="simulator-box">
+                    <label for="amountInput" class="sim-label">Simulateur montant du 10ᵉ achat (DT)</label>
+                    <div class="sim-row">
+                      <input id="amountInput" type="number" min="0" step="5" value="120" class="sim-input" />
+                      <span style="font-size:12px; font-weight:700;">DT</span>
+                    </div>
+                    <div id="simResult" class="sim-result">
+                      Achat &lt; 150 DT → 100% GRATUIT ! (Code : JASMEDICFREE)
+                    </div>
+                  </div>
+                </div>
+
+                <!-- QR Code Box -->
+                <div class="qr-box">
+                  <div id="cardQrMount" style="display:flex; justify-content:center;"></div>
+                  <div class="qr-code-text">JSM-482Q</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Controls Column -->
+          <div style="display:flex; flex-direction:column; gap:18px;">
+            <div class="panel-card" style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px;">
+              <div>
+                <span class="section-eyebrow">Charte Officielle Jasmedic</span>
+                <h3 class="section-title">Identité visuelle &amp; fidélité</h3>
+                <p class="section-desc">Couleurs naturelles vert sauge, beige pêche chaleureux et crème.</p>
+              </div>
+              <div class="swatches">
+                <span class="swatch" style="background:#4a5c4a;" title="#4a5c4a"></span>
+                <span class="swatch" style="background:#a6bb9a;" title="#a6bb9a"></span>
+                <span class="swatch" style="background:#e7cbb3;" title="#e7cbb3"></span>
+                <span class="swatch" style="background:#f7f3ec;" title="#f7f3ec"></span>
+              </div>
+            </div>
+
+            <div class="panel-card">
+              <span class="section-eyebrow">Personnalisation en direct</span>
+              <h3 class="section-title">Paramètres de la carte</h3>
+
+              <div style="margin-top:16px;">
+                <label for="clientNameInput" class="field-label">Prénom de la cliente</label>
+                <input id="clientNameInput" type="text" value="Amira" maxlength="24" class="text-input" placeholder="Ex: Amira" />
+              </div>
+
+              <div class="btn-row">
+                <button type="button" class="btn btn-primary" id="cardAddStampBtn">Scanner &amp; Ajouter +1 achat</button>
+                <button type="button" class="btn btn-peach" id="cardJump10Btn">Aller à 10/10 (Démo)</button>
+                <button type="button" class="btn btn-outline" id="cardResetBtn">Réinitialiser</button>
+              </div>
+
+              <div class="mini-grid">
+                <div class="mini-card">
+                  <h4>10ᵉ achat au choix</h4>
+                  <p>-50%, 1 produit offert, 3 produits offerts, ou 100% gratuit si &lt; 150 DT.</p>
+                </div>
+                <div class="mini-card">
+                  <h4>Rappel automatique</h4>
+                  <p>Message à 30, 60 ou 90 jours avant la fin du traitement.</p>
+                </div>
+                <div class="mini-card">
+                  <h4>Avis intégré</h4>
+                  <p>Recueil des retours client en 1 clic pour fidéliser.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: SCANNER / VENDEUR -->
+      <section id="panel-scanner" class="tab-panel hidden">
+        <div class="grid-2col balanced">
+          <div class="panel-card">
+            <span class="section-eyebrow">Espace Vendeur</span>
+            <h3 class="section-title">Scanner QR &amp; Validation</h3>
+            <p class="section-desc">Synchronisé en temps réel avec la carte de la cliente.</p>
+
+            <div style="margin-top:18px; padding:18px; border-radius:18px; background:var(--jas-dark); color:var(--jas-cream); text-align:center;">
+              <div style="display:inline-block; padding:10px; border-radius:14px; background:var(--jas-cream); border:2px dashed var(--jas-peach);">
+                <div id="scannerQrMount"></div>
+              </div>
+              <p style="font-size:12px; margin-top:10px; color:var(--jas-soft);">
+                Cliente : <strong id="vendorClientName" style="color:var(--jas-cream);">Amira</strong> • Code : <strong style="color:var(--jas-peach);">JSM-482Q</strong>
+              </p>
+            </div>
+
+            <div style="margin-top:16px; padding:14px; border-radius:16px; background:var(--jas-cream); border:1px solid var(--jas-border);">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:11px; font-weight:700; text-transform:uppercase; color:rgba(74,92,74,0.65);">Progression</span>
+                <strong id="vendorProgressText" style="font-size:14px;">3 / 10 achats</strong>
+              </div>
+              <div style="margin-top:10px; padding-top:10px; border-top:1px solid var(--jas-border); display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+                <div>
+                  <div style="font-size:11px; color:rgba(74,92,74,0.7);">Récompense sélectionnée</div>
+                  <div id="vendorRewardLabel" style="font-size:13px; font-weight:700;">-50% sur le 10e achat</div>
+                  <div id="vendorSimLabel" style="font-size:11.5px; color:rgba(74,92,74,0.8); margin-top:2px;"></div>
+                </div>
+                <span id="vendorPromoCode" class="promo-chip">JASMEDIC50</span>
+              </div>
+            </div>
+
+            <div style="margin-top:16px;">
+              <label for="purchaseNoteInput" class="field-label">Note produit / traitement</label>
+              <input id="purchaseNoteInput" type="text" value="Traitement 3 mois — Pack Jasmedic" class="text-input" />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="vendorAddStampBtn">Scanner &amp; Ajouter +1 achat</button>
+              <button type="button" class="btn btn-peach" id="vendorJump10Btn">Aller à 10/10 (Démo)</button>
+              <button type="button" class="btn btn-outline" id="vendorResetBtn">Réinitialiser la carte</button>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <div>
+                <span class="section-eyebrow">Suivi client</span>
+                <h3 class="section-title">Historique des achats</h3>
+              </div>
+              <span id="historyCountBadge" class="brand-badge">3 / 10</span>
+            </div>
+            <div id="historyList" class="history-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 3: RAPPELS (3 MOIS) -->
+      <section id="panel-reminder" class="tab-panel hidden">
+        <div class="grid-2col">
+          <div class="lockscreen">
+            <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:600; opacity:0.9;">
+              <span>10:00</span>
+              <span>5G</span>
+            </div>
+            <div class="lockscreen-time">10:00</div>
+            <div id="lockscreenDelay" class="lockscreen-delay">Rappel programmé à 90 jours (3 mois)</div>
+
+            <div class="notif-card">
+              <div class="notif-head">
+                <div class="notif-brand">
+                  <div class="notif-icon">
+                    <svg width="18" height="12"><use href="#jasmedic-emblem" /></svg>
+                  </div>
+                  <span>Jasmedic</span>
+                </div>
+                <span style="font-size:11px; color:rgba(74,92,74,0.6);">maintenant</span>
+              </div>
+              <p id="lockscreenPreviewText" style="font-size:12.5px; line-height:1.45;"></p>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <span class="section-eyebrow">Automatisation</span>
+            <h3 class="section-title">Rappels de renouvellement</h3>
+            <p class="section-desc">Envoyez un message attentionné avant la fin du traitement de 3 mois.</p>
+
+            <div style="margin-top:18px;">
+              <label class="field-label">Délai d'envoi après l'achat</label>
+              <div class="delay-grid" id="delayButtons">
+                <button type="button" class="delay-btn" data-delay="30">30 jours</button>
+                <button type="button" class="delay-btn" data-delay="60">60 jours</button>
+                <button type="button" class="delay-btn active" data-delay="90">90 jours (3 mois)</button>
+              </div>
+            </div>
+
+            <div>
+              <label for="reminderTextarea" class="field-label">Message de rappel (modifiable)</label>
+              <textarea id="reminderTextarea" rows="4" class="text-area">Bonjour {nom}, votre traitement Jasmedic de 3 mois touche bientôt à sa fin ! Revenez renouveler votre stock pour profiter de vos avantages fidélité.</textarea>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn btn-primary" id="testPushBtn">Tester la notification</button>
+              <button type="button" class="btn btn-peach" id="copyWhatsAppBtn">Copier pour WhatsApp / SMS</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: AVIS CLIENT -->
+      <section id="panel-feedback" class="tab-panel hidden">
+        <div class="panel-card" style="max-width:720px; margin:0 auto;">
+          <div style="text-align:center;">
+            <svg width="48" height="32" style="color:var(--jas-dark);"><use href="#jasmedic-emblem" /></svg>
+            <h3 class="section-title" style="margin-top:6px;">Votre avis compte pour Jasmedic</h3>
+            <p class="section-desc">Partagez votre expérience avec notre équipe et nos soins.</p>
+          </div>
+
+          <div class="stars-row" id="starsRow" aria-label="Note sur 5">
+            <button type="button" class="star-btn selected" data-star="1" aria-label="1 étoile">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="star-btn selected" data-star="2" aria-label="2 étoiles">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="star-btn selected" data-star="3" aria-label="3 étoiles">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="star-btn selected" data-star="4" aria-label="4 étoiles">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+            <button type="button" class="star-btn selected" data-star="5" aria-label="5 étoiles">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </button>
+          </div>
+
+          <div class="tags-row" id="tagsRow">
+            <button type="button" class="tag-btn active">Efficace</button>
+            <button type="button" class="tag-btn active">Service rapide</button>
+            <button type="button" class="tag-btn">Conseil pro</button>
+            <button type="button" class="tag-btn">Packaging top</button>
+            <button type="button" class="tag-btn">Bon prix</button>
+          </div>
+
+          <div>
+            <label for="feedbackTextarea" class="field-label">Votre commentaire (optionnel)</label>
+            <textarea id="feedbackTextarea" rows="3" class="text-area" placeholder="Parlez-nous de votre expérience avec Jasmedic..."></textarea>
+          </div>
+
+          <button type="button" id="submitFeedbackBtn" class="btn btn-primary" style="width:100%; margin-top:14px; padding:13px;">
+            Envoyer mon avis
+          </button>
+
+          <div id="feedbackConfirm" class="hidden" style="margin-top:14px; padding:14px; border-radius:14px; background:rgba(231,203,179,0.45); border:1px solid var(--jas-peach-deep); text-align:center;">
+            <strong style="font-family:var(--font-serif); font-size:20px;">Merci pour votre avis !</strong>
+            <p style="font-size:12px; margin-top:4px;">Votre retour a bien été enregistré ci-dessous.</p>
+          </div>
+
+          <div id="submittedReviewsList" style="margin-top:20px;"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <strong style="font-family:var(--font-serif); font-size:16px; color:var(--jas-dark);">Jasmedic</strong> — Carte de fidélité digitale
+    </footer>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // --- State ---
+      const REWARDS = {
+        '50off': { label: '-50% sur le 10e achat', code: 'JASMEDIC50' },
+        '1free': { label: '1 produit offert', code: 'JASMEDIC1FREE' },
+        '3free': { label: '3 produits offerts', code: 'JASMEDIC3FREE' },
+        'under150': { label: 'Gratuit si < 150 DT', code: 'JASMEDICFREE' },
+      };
+
+      const state = {
+        clientName: 'Amira',
+        clientCode: 'JSM-482Q',
+        stamps: 3,
+        maxStamps: 10,
+        selectedReward: '50off',
+        amount: 120,
+        delayDays: 90,
+        rating: 5,
+        history: [
+          { step: 1, date: '15/06/2026 10:15', note: 'Traitement 3 mois — Pack initial' },
+          { step: 2, date: '18/09/2026 14:40', note: 'Renouvellement 3 mois — Jasmedic' },
+          { step: 3, date: '24/12/2026 11:05', note: 'Traitement 3 mois — Soin suivi' },
+        ],
+        reviews: [],
+      };
+
+      // --- Safe DOM Helper ---
+      const $ = (id) => document.getElementById(id);
+
+      // --- Deterministic Inline SVG QR Generator ---
+      function buildQrSvg(code, size) {
+        const modules = 21;
+        const cell = size / modules;
+        let seed = 0;
+        for (let i = 0; i < code.length; i++) {
+          seed = (seed * 31 + code.charCodeAt(i)) >>> 0;
+        }
+        const nextBit = () => {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          return (seed >>> 24) & 1;
+        };
+        const isFinder = (r, c) =>
+          (r < 7 && c < 7) ||
+          (r < 7 && c >= modules - 7) ||
+          (r >= modules - 7 && c < 7);
+        const finder = (x, y) =>
+          `<rect x="${x * cell}" y="${y * cell}" width="${7 * cell}" height="${7 * cell}" rx="${cell * 0.5}" fill="#4a5c4a"/>` +
+          `<rect x="${(x + 1) * cell}" y="${(y + 1) * cell}" width="${5 * cell}" height="${5 * cell}" rx="${cell * 0.25}" fill="#f7f3ec"/>` +
+          `<rect x="${(x + 2) * cell}" y="${(y + 2) * cell}" width="${3 * cell}" height="${3 * cell}" rx="${cell * 0.2}" fill="#4a5c4a"/>`;
+
+        let body = finder(0, 0) + finder(modules - 7, 0) + finder(0, modules - 7);
+        for (let r = 0; r < modules; r++) {
+          for (let c = 0; c < modules; c++) {
+            if (isFinder(r, c)) continue;
+            if (((r === 6 || c === 6) && (r + c) % 2 === 0) || nextBit() === 1) {
+              body += `<rect x="${c * cell}" y="${r * cell}" width="${cell}" height="${cell}" fill="#4a5c4a"/>`;
+            }
+          }
+        }
+        return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QR Code ${code}">${body}</svg>`;
+      }
+
+      // --- Timestamp Formatter ---
+      function nowTimestamp() {
+        const d = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      }
+
+      // --- Toast & Push Helpers ---
+      let toastTimer = null;
+      function showToast(msg) {
+        const bar = $('toastBar');
+        const txt = $('toastText');
+        if (!bar || !txt) return;
+        txt.textContent = msg;
+        bar.classList.remove('hidden');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => bar.classList.add('hidden'), 2600);
+      }
+
+      let pushTimer = null;
+      function showPushBanner(msg) {
+        const banner = $('livePushBanner');
+        const txt = $('livePushText');
+        if (!banner || !txt) return;
+        txt.textContent = msg;
+        banner.classList.remove('hidden');
+        clearTimeout(pushTimer);
+        pushTimer = setTimeout(() => banner.classList.add('hidden'), 5200);
+      }
+
+      // --- Reminder Text Helper ---
+      function getResolvedReminderText() {
+        const raw = $('reminderTextarea') ? $('reminderTextarea').value : '';
+        return raw.replace(/\{nom\}/g, state.clientName || 'Cliente');
+      }
+
+      // --- Render Functions ---
+      function renderAll() {
+        renderStampsAndProgress();
+        renderRewardAndSimulator();
+        renderHistory();
+        renderReminderPreview();
+      }
+
+      function renderStampsAndProgress() {
+        const grid = $('stampGrid');
+        if (grid) {
+          grid.innerHTML = '';
+          for (let i = 1; i <= state.maxStamps; i++) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.title = `Achat #${i}`;
+            const filled = i <= state.stamps;
+            const isFinal = i === state.maxStamps;
+
+            btn.className = 'stamp-circle' + (isFinal ? ' final' : '') + (filled ? ' filled' : '');
+            if (isFinal) {
+              btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg><span>10</span>`;
+            } else if (filled) {
+              btn.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>`;
+            } else {
+              btn.textContent = String(i);
+            }
+            btn.addEventListener('click', () => {
+              if (i === state.stamps + 1) addStamp();
+            });
+            grid.appendChild(btn);
+          }
+        }
+
+        const pct = Math.min(100, (state.stamps / state.maxStamps) * 100);
+        if ($('progressFill')) $('progressFill').style.width = `${pct}%`;
+        if ($('progressCountLabel')) $('progressCountLabel').textContent = `${state.stamps} / ${state.maxStamps} achats`;
+        if ($('vendorProgressText')) $('vendorProgressText').textContent = `${state.stamps} / ${state.maxStamps} achats`;
+        if ($('historyCountBadge')) $('historyCountBadge').textContent = `${state.stamps} / ${state.maxStamps}`;
+        if ($('clientNameDisplay')) $('clientNameDisplay').textContent = state.clientName;
+        if ($('vendorClientName')) $('vendorClientName').textContent = state.clientName;
+      }
+
+      function renderRewardAndSimulator() {
+        const reward = REWARDS[state.selectedReward] || REWARDS['50off'];
+        const amt = Math.max(0, Number(state.amount) || 0);
+        const isFreeUnder150 = amt < 150;
+        const half = (amt / 2) % 1 === 0 ? (amt / 2).toFixed(0) : (amt / 2).toFixed(2);
+
+        // Pills active state
+        document.querySelectorAll('.reward-pill').forEach((pill) => {
+          pill.classList.toggle('active', pill.dataset.reward === state.selectedReward);
+        });
+
+        // Simulator message
+        const simMsg = isFreeUnder150
+          ? `Achat < 150 DT → 100% GRATUIT ! (Code : JASMEDICFREE)`
+          : `Total avec -50% : ${half} DT (au lieu de ${amt} DT — Code : JASMEDIC50)`;
+
+        if ($('simResult')) $('simResult').textContent = simMsg;
+        if ($('vendorRewardLabel')) $('vendorRewardLabel').textContent = reward.label;
+        if ($('vendorPromoCode')) $('vendorPromoCode').textContent = reward.code;
+        if ($('vendorSimLabel')) $('vendorSimLabel').textContent = `Simulation (${amt} DT) : ${simMsg}`;
+
+        // Status banner on loyalty card
+        const banner = $('statusBanner');
+        const badge = $('rewardStatusBadge');
+        const remaining = state.maxStamps - state.stamps;
+        if (banner) {
+          if (remaining === 0) {
+            banner.className = 'status-banner unlocked';
+            banner.innerHTML = `<strong>Récompense 10/10 débloquée !</strong><div style="margin-top:4px;">${reward.label} <span class="promo-chip">${reward.code}</span></div>`;
+            if (badge) badge.textContent = 'Débloqué';
+          } else {
+            banner.className = 'status-banner';
+            banner.innerHTML = `Plus que <strong>${remaining}</strong> achat${remaining > 1 ? 's' : ''} avant votre récompense : <span style="color:var(--jas-peach); font-weight:700;">${reward.label}</span>`;
+            if (badge) badge.textContent = 'Aperçu';
+          }
+        }
+      }
+
+      function renderHistory() {
+        const list = $('historyList');
+        if (!list) return;
+        if (state.history.length === 0) {
+          list.innerHTML = `<div style="text-align:center; padding:24px; font-size:12.5px; color:rgba(74,92,74,0.65);">Aucun achat enregistré pour le moment.</div>`;
+          return;
+        }
+        list.innerHTML = state.history
+          .slice()
+          .reverse()
+          .map(
+            (item) => `
+          <div class="history-item">
+            <div style="display:flex; align-items:center; gap:12px;">
+              <div class="history-step ${item.step === 10 ? 'reward' : ''}">${item.step}</div>
+              <div>
+                <div style="font-size:13px; font-weight:700;">${item.note}</div>
+                <div style="font-size:11px; color:rgba(74,92,74,0.65);">${item.date}</div>
+              </div>
+            </div>
+            <span style="font-size:11px; font-weight:700; color:var(--jas-dark);">${item.step === 10 ? 'Récompense' : 'Validé'}</span>
+          </div>`
+          )
+          .join('');
+      }
+
+      function renderReminderPreview() {
+        if ($('lockscreenPreviewText')) {
+          $('lockscreenPreviewText').textContent = getResolvedReminderText();
+        }
+        if ($('lockscreenDelay')) {
+          $('lockscreenDelay').textContent =
+            state.delayDays === 90
+              ? 'Rappel programmé à 90 jours (3 mois)'
+              : `Rappel programmé à ${state.delayDays} jours`;
+        }
+      }
+
+      function renderReviews() {
+        const container = $('submittedReviewsList');
+        if (!container) return;
+        container.innerHTML = state.reviews
+          .map(
+            (r) => `
+          <div class="review-card">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong style="font-size:13px;">${r.name} • ${'★'.repeat(r.rating)}${'☆'.repeat(5 - r.rating)}</strong>
+              <span style="font-size:11px; color:rgba(74,92,74,0.6);">${r.date}</span>
+            </div>
+            ${r.tags.length ? `<div style="font-size:11px; color:var(--jas-dark); margin-top:4px; font-weight:600;">${r.tags.join(' • ')}</div>` : ''}
+            ${r.comment ? `<p style="font-size:12.5px; margin-top:6px;">${r.comment}</p>` : ''}
+          </div>`
+          )
+          .join('');
+      }
+
+      // --- Actions ---
+      function addStamp() {
+        if (state.stamps >= state.maxStamps) {
+          showToast('Carte déjà à 10/10 ! Récompense débloquée.');
+          return;
+        }
+        const noteEl = $('purchaseNoteInput');
+        const note = noteEl && noteEl.value.trim() ? noteEl.value.trim() : 'Achat validé Jasmedic';
+        state.stamps += 1;
+        state.history.push({
+          step: state.stamps,
+          date: nowTimestamp(),
+          note: state.stamps === 10 ? `10ᵉ achat — ${REWARDS[state.selectedReward].label}` : note,
+        });
+        renderAll();
+        showToast(state.stamps === 10 ? '10/10 atteint ! Récompense débloquée.' : `Achat #${state.stamps} ajouté avec succès.`);
+      }
+
+      function jumpTo10() {
+        while (state.stamps < state.maxStamps) {
+          state.stamps += 1;
+          state.history.push({
+            step: state.stamps,
+            date: nowTimestamp(),
+            note: state.stamps === 10 ? `10ᵉ achat — ${REWARDS[state.selectedReward].label}` : 'Achat Jasmedic (démo)',
+          });
+        }
+        renderAll();
+        showToast('Carte passée à 10/10 (Démo) !');
+      }
+
+      function resetCard() {
+        state.stamps = 0;
+        state.history = [];
+        renderAll();
+        showToast('Carte réinitialisée à 0 / 10.');
+      }
+
+      // --- Initialize QR Codes ---
+      if ($('cardQrMount')) $('cardQrMount').innerHTML = buildQrSvg(state.clientCode, 124);
+      if ($('scannerQrMount')) $('scannerQrMount').innerHTML = buildQrSvg(state.clientCode, 112);
+
+      // --- Bind Tab Navigation ---
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+          const panel = $(`panel-${target}`);
+          if (panel) panel.classList.remove('hidden');
+        });
+      });
+
+      // --- Bind Client Name Input ---
+      if ($('clientNameInput')) {
+        $('clientNameInput').addEventListener('input', (e) => {
+          state.clientName = e.target.value.trim() || 'Cliente';
+          renderStampsAndProgress();
+          renderReminderPreview();
+        });
+      }
+
+      // --- Bind Reward Selector Pills ---
+      document.querySelectorAll('.reward-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.selectedReward = pill.dataset.reward;
+          renderRewardAndSimulator();
+          showToast(`Récompense choisie : ${REWARDS[state.selectedReward].label}`);
+        });
+      });
+
+      // --- Bind Amount Simulator ---
+      if ($('amountInput')) {
+        $('amountInput').addEventListener('input', (e) => {
+          state.amount = Number(e.target.value) || 0;
+          renderRewardAndSimulator();
+        });
+      }
+
+      // --- Bind Card & Vendor Buttons ---
+      if ($('cardAddStampBtn')) $('cardAddStampBtn').addEventListener('click', addStamp);
+      if ($('cardJump10Btn')) $('cardJump10Btn').addEventListener('click', jumpTo10);
+      if ($('cardResetBtn')) $('cardResetBtn').addEventListener('click', resetCard);
+      if ($('vendorAddStampBtn')) $('vendorAddStampBtn').addEventListener('click', addStamp);
+      if ($('vendorJump10Btn')) $('vendorJump10Btn').addEventListener('click', jumpTo10);
+      if ($('vendorResetBtn')) $('vendorResetBtn').addEventListener('click', resetCard);
+
+      // --- Bind Reminder Controls ---
+      document.querySelectorAll('.delay-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.delayDays = Number(btn.dataset.delay) || 90;
+          document.querySelectorAll('.delay-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderReminderPreview();
+        });
+      });
+
+      if ($('reminderTextarea')) {
+        $('reminderTextarea').addEventListener('input', renderReminderPreview);
+      }
+
+      if ($('testPushBtn')) {
+        $('testPushBtn').addEventListener('click', () => {
+          showPushBanner(getResolvedReminderText());
+        });
+      }
+
+      if ($('closePushBtn')) {
+        $('closePushBtn').addEventListener('click', () => {
+          if ($('livePushBanner')) $('livePushBanner').classList.add('hidden');
+        });
+      }
+
+      if ($('copyWhatsAppBtn')) {
+        $('copyWhatsAppBtn').addEventListener('click', () => {
+          const text = getResolvedReminderText();
+          const fallbackCopy = () => {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+              document.execCommand('copy');
+              showToast('Copié !');
+            } catch (err) {
+              showToast('Impossible de copier automatiquement.');
+            }
+            document.body.removeChild(ta);
+          };
+
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => showToast('Copié !')).catch(fallbackCopy);
+          } else {
+            fallbackCopy();
+          }
+        });
+      }
+
+      // --- Bind Feedback Stars, Tags & Submit ---
+      document.querySelectorAll('.star-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.rating = Number(btn.dataset.star) || 5;
+          document.querySelectorAll('.star-btn').forEach((s) => {
+            s.classList.toggle('selected', Number(s.dataset.star) <= state.rating);
+          });
+        });
+      });
+
+      document.querySelectorAll('.tag-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          btn.classList.toggle('active');
+        });
+      });
+
+      if ($('submitFeedbackBtn')) {
+        $('submitFeedbackBtn').addEventListener('click', () => {
+          const tags = Array.from(document.querySelectorAll('.tag-btn.active')).map((t) => t.textContent.trim());
+          const comment = $('feedbackTextarea') ? $('feedbackTextarea').value.trim() : '';
+          state.reviews.unshift({
+            name: state.clientName,
+            rating: state.rating,
+            tags,
+            comment,
+            date: nowTimestamp(),
+          });
+          if ($('feedbackTextarea')) $('feedbackTextarea').value = '';
+          if ($('feedbackConfirm')) $('feedbackConfirm').classList.remove('hidden');
+          renderReviews();
+          showToast('Merci pour votre avis !');
+        });
+      }
+
+      // Initial render
+      renderAll();
+    });
+  </script>
+</body>
+</html>
